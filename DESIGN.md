@@ -311,3 +311,14 @@ One ease for drawn and spatial movement, cubic-bezier(0.16, 1, 0.3, 1); plain ea
 ## Editorial version (trial, 2026-11-25)
 
 Built with `VERSAO=editorial` from site/ (draft deploys only; the default build is unchanged). Researched direction: a film catalogue in print. Paper (#F5F3EE) and ink (#161513), Instrument Serif (OFL, self-hosted) for every display line with Host Grotesk for small text, the logo's orange as the only colour outside the frames (the italic "cor" in the headline, the drop cap, full stops, link rules). Home: the headline across the page; the latest project as the issue's cover, full width at its own ratio, with a caption ("Na capa: …", credits, "Lisboa, <month> de <year>"); the studio text as a lead in two columns with an orange drop cap; an index of every project (number, serif title with its series in italic, format, year) where pointing at a row dims the others and calls up its cover beside the pointer (phones show a small thumbnail in the row instead); two recent projects as spreads with their credits centred like a film's; a colophon footer (the email set large, technical sheet, telephone, address, Instagram, pages). Frames whole: never cropped, filtered or written over.
+
+## Archive version (trial, 2026-11-29)
+
+Built behind `VERSAO=arquivo` from the owner's "colour archive" study (an uploaded HTML prototype). Its own stylesheet, `site/static/arquivo.css`; the default build is unchanged.
+
+- Colour: only the logo's. Cream #E6E3D4 is the paper, navy #102C51 the footer, #131B27 the ground of project pages and letterboxes, orange #E35442 the single accent (heading dots, active underlines, arrows). Small orange text on paper uses #B23E2E.
+- The logo keeps its original colours: navy and orange on paper, cream and orange on dark grounds. On the home page the logo, set to the full width, is the masthead; the small one joins the header once it scrolls away.
+- Type: Host Grotesk display set tight (-0.065 to -0.075em), Instrument Serif for statements and leads, IBM Plex Mono (OFL) for captions, credits labels and counts.
+- Home: masthead logo, intro row (the CMS sentence in serif, the computed line, a link), a three-project carousel with its caption below the frame, "Em cartaz." as an asymmetric 12-column grid of six projects at their own ratio, the studio title as a serif statement, the studio block.
+- Project pages are dark, with a figure-numbered gallery in an asymmetric grid; vertical stills take narrower columns.
+- Departures from the prototype, by the standing rules: no gradient or caption over a frame, no zoom on hover, no numbered eyebrows, no invented copy (the footer asks "Tem um projeto? Escreva-nos."), and the real Formspree form instead of a mailto draft.

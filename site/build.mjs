@@ -165,7 +165,7 @@ async function build() {
   // Each version of the stylesheet and script gets its own URL (?v=<content hash>), so a page never meets an older
   // cached copy after a deploy, and both can be cached for a year.
   const v = async (f) => createHash("sha1").update(await readFile(path.join(ROOT, "static", f))).digest("hex").slice(0, 10);
-  const assets = { css: `/site.css?v=${await v("site.css")}`, js: `/site.js?v=${await v("site.js")}` };
+  const assets = { css: `/site.css?v=${await v("site.css")}`, arquivo: `/arquivo.css?v=${await v("arquivo.css")}`, js: `/site.js?v=${await v("site.js")}` };
   // The site is built in the logo's colours (cream ground, blue text, orange accents) since 2026-11-24; TEMA=preto builds the old black site, TEMA=azul the navy trial.
   const ctx = { site, projects, img, redirects, assets, tema: process.env.TEMA === "preto" ? "" : process.env.TEMA || "claro", versao: process.env.VERSAO || "" };
   await write("index.html", renderHome(ctx));
