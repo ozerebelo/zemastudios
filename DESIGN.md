@@ -314,11 +314,9 @@ Built with `VERSAO=editorial` from site/ (draft deploys only; the default build 
 
 ## Archive version (trial, 2026-11-29)
 
-Built behind `VERSAO=arquivo` from the owner's "colour archive" study (an uploaded HTML prototype). Its own stylesheet, `site/static/arquivo.css`; the default build is unchanged.
+Built behind `VERSAO=arquivo` from the owner's "colour archive" study (an uploaded HTML prototype), followed section by section with its own copy, and refined. It has its own stylesheet, `site/static/arquivo.css`; the default build is unchanged.
 
-- Colour: only the logo's. Cream #E6E3D4 is the paper, navy #102C51 the footer, #131B27 the ground of project pages and letterboxes, orange #E35442 the single accent (heading dots, active underlines, arrows). Small orange text on paper uses #B23E2E.
-- The logo keeps its original colours: navy and orange on paper, cream and orange on dark grounds. On the home page the logo, set to the full width, is the masthead; the small one joins the header once it scrolls away.
-- Type: Host Grotesk display set tight (-0.065 to -0.075em), Instrument Serif for statements and leads, IBM Plex Mono (OFL) for captions, credits labels and counts.
-- Home: masthead logo, intro row (the CMS sentence in serif, the computed line, a link), a three-project carousel with its caption below the frame, "Em cartaz." as an asymmetric 12-column grid of six projects at their own ratio, the studio title as a serif statement, the studio block.
-- Project pages are dark, with a figure-numbered gallery in an asymmetric grid; vertical stills take narrower columns.
-- Departures from the prototype, by the standing rules: no gradient or caption over a frame, no zoom on hover, no numbered eyebrows, no invented copy (the footer asks "Tem um projeto? Escreva-nos."), and the real Formspree form instead of a mailto draft.
+- Paper #e9e6de and ink #21221f, as in the prototype. Accents are the logo's colours: orange #E35442 (#C0412F for small text on paper), navy #102C51 (submit button, selection) and night #131B27 behind frames. The logo keeps its original colours: navy and orange in the header, cream and orange in the dark footer.
+- Type: Host Grotesk (display, tracking -0.065em; "zema studios." is sized to fill the measure, 5.3em wide), Instrument Serif (statements, leads), IBM Plex Mono (captions, labels, counts). The brand stays lowercase inside uppercase captions (`.lc`).
+- Refinements over the prototype: real pages and URLs instead of hash routing, real data and categories with counts, a crossfading hero carousel (keys, swipe, preloaded covers), a cover preview following the pointer in the list view, complete credits and the grade palette on project pages, narrower columns for vertical stills, a working Formspree form.
+- The hero carries its title and buttons over the frame with a gradient, as the prototype does; this departs from the frame rule and needs the owner's confirmation before the version is adopted.

@@ -259,30 +259,52 @@
     });
   }
 
-  // ---------------------------------------------------------- archive version: hero carousel, masthead logo
-  var hero = document.querySelector(".a-hero");
+  // ---------------------------------------------------------- archive version: hero carousel and list preview
+  var hero = document.querySelector(".hero[aria-roledescription]");
   if (hero) {
-    var slides = hero.querySelectorAll(".a-slide");
-    var nav = hero.querySelector(".a-hero-nav");
-    var count = hero.querySelector(".a-count");
+    var slides = hero.querySelectorAll("[data-slide]");
+    var hb = hero.querySelector(".hero-buttons");
+    var count = hero.querySelector(".count");
     var cur = 0;
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var go = function (step) {
+      var prev = slides[cur];
+      cur = (cur + step + slides.length) % slides.length;
+      var next = slides[cur];
+      next.querySelectorAll("img.fade").forEach(function (im) { im.loading = "eager"; });
+      prev.classList.remove("on"); prev.setAttribute("aria-hidden", "true");
+      prev.querySelectorAll("a").forEach(function (a) { a.tabIndex = -1; });
+      next.classList.add("on"); next.removeAttribute("aria-hidden");
+      next.querySelectorAll("a").forEach(function (a) { a.removeAttribute("tabindex"); });
+      count.textContent = pad(cur + 1) + " / " + pad(slides.length);
+    };
     if (slides.length > 1) {
-      nav.hidden = false;
-      nav.addEventListener("click", function (e) {
-        var b = e.target.closest("[data-step]");
-        if (!b) return;
-        slides[cur].hidden = true;
-        cur = (cur + Number(b.dataset.step) + slides.length) % slides.length;
-        slides[cur].hidden = false;
-        slides[cur].classList.remove("in"); void slides[cur].offsetWidth; slides[cur].classList.add("in");
-        slides[cur].querySelectorAll("img.fade").forEach(function (im) { im.classList.add("ok"); });
-        count.textContent = pad(cur + 1) + " / " + pad(slides.length);
-      });
+      hb.hidden = false;
+      // the other covers load once the first has, so a click never waits on the network
+      addEventListener("load", function () { slides.forEach(function (s) { s.querySelectorAll("img").forEach(function (im) { im.loading = "eager"; }); }); });
+      hb.addEventListener("click", function (e) { var b = e.target.closest("[data-step]"); if (b) go(Number(b.dataset.step)); });
+      hero.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+      var x0 = null;
+      hero.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      hero.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
     }
   }
-  var display = document.querySelector(".a-display");
-  if (display && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { document.body.classList.toggle("a-past", !es[0].isIntersecting); }, { rootMargin: "-74px 0px 0px 0px" }).observe(display);
-  } else if (display) document.body.classList.add("a-past");
+  var lpeek = document.querySelector("#trabalho .peek");
+  if (lpeek && canHover) {
+    var lim = lpeek.querySelector("img"), lx = 0, ly = 0, ltx = 0, lty = 0, lraf = 0;
+    var lfollow = function () {
+      lx += (ltx - lx) * (reduceMotion ? 1 : 0.2); ly += (lty - ly) * (reduceMotion ? 1 : 0.2);
+      lpeek.style.transform = "translate(" + lx + "px," + ly + "px)";
+      lraf = Math.abs(ltx - lx) + Math.abs(lty - ly) > 0.5 ? requestAnimationFrame(lfollow) : 0;
+    };
+    document.querySelectorAll(".listrow[data-src]").forEach(function (row) {
+      row.addEventListener("mouseenter", function (e) {
+        lim.src = row.dataset.src;
+        if (!lpeek.classList.contains("on")) { lx = ltx = e.clientX + 28; ly = lty = e.clientY - 90; lpeek.style.transform = "translate(" + lx + "px," + ly + "px)"; }
+        lpeek.classList.add("on");
+      });
+      row.addEventListener("mouseleave", function () { lpeek.classList.remove("on"); });
+      row.addEventListener("mousemove", function (e) { ltx = e.clientX + 28; lty = e.clientY - 90; if (!lraf) lraf = requestAnimationFrame(lfollow); });
+    });
+  }
 })();

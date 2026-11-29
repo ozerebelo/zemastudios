@@ -191,7 +191,7 @@ ${head}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
-${ar ? aHeader(ctx, path, current, bodyClass.includes("a-dark")) : `<header class="mast" id="topo">
+${ar ? aHeader(ctx, path, current) : `<header class="mast" id="topo">
   <a class="brand" href="/"><img src="${logo}" alt="${esc(site.nome)}" width="104" height="48"></a>
   <nav aria-label="Principal">
     ${[["trabalho", "trabalho"], ["estudio", "estúdio"], ["contacto", "contacto"]]
@@ -701,199 +701,141 @@ export function renderNotFound(ctx) {
 }
 
 // ---------------------------------------------------------------- archive version (VERSAO=arquivo, 2026-11-29)
-// From the owner's "colour archive" study: paper, a sans display set tight, a serif voice for statements, monospaced
-// captions, an asymmetric editorial grid, dark project pages. Every colour comes from the logo: its cream is the paper,
-// its navy the dark grounds, its orange the one accent (the dot of the i). Frames stay whole: letterboxed, never cropped,
-// filtered or written over, and no caption sits on top of a picture.
+// The owner's "colour archive" prototype, followed section by section and built on the real content: paper and ink,
+// a tight sans display, a serif voice, monospaced captions, an asymmetric editorial grid, dark project pages.
+// The logo keeps its original colours (navy and orange on paper, cream and orange on dark) and the accents are its
+// colours: orange for dots, emphasis and active states, the logo's night navy behind the frames.
 
-const A_ARROW = `<span class="a-arr" aria-hidden="true">↗</span>`;
-const aDot = `<span class="a-dot" aria-hidden="true">.</span>`;
-const aRatio = (im) => (im && im.width ? `${im.width} / ${im.height}` : "16 / 9");
+const A_UP = `<span class="arr" aria-hidden="true">↗</span>`;
+const A_DOT = `<span class="red" aria-hidden="true">.</span>`;
+const A_CATS = [
+  ["series", "Série"],
+  ["cinema", "Cinema"],
+  ["documentario", "Documentário"],
+  ["entretenimento", "Entretenimento"],
+  ["videoclip", "Videoclip"],
+  ["publicidade", "Publicidade"],
+];
+const aCat = (p) => (A_CATS.find(([k]) => k === FORMATOS[p.formato]) || [, p.formato])[1];
+const aRatio = (im) => (im && im.width ? `${im.width}/${im.height}` : "16/9");
 const aByDate = (list) => [...list].sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.ano || 0) - (a.ano || 0));
-const aIg = (c) => (c.instagram ? c.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "") : "");
+const aBrand = (ctx) => `<span class="lc">${esc(ctx.site.nome)}</span>`;
+const aYears = (projects) => { const a = projects.map((p) => p.ano).filter(Boolean); return `${Math.min(...a)}—${Math.max(...a)}`; };
 
-/** Header for the archive version: the logo in its own colours, three pages. */
-function aHeader(ctx, path, current, dark) {
-  return `<header class="a-header" id="topo">
-  <div class="a-wrap a-head">
-    <a class="a-brand" href="/"><img src="${dark ? "/logo.svg" : "/logo-azul.svg"}" alt="${esc(ctx.site.nome)}" width="104" height="48"></a>
-    <nav aria-label="Principal">
-      ${[["trabalho", "Trabalho"], ["estudio", "Estúdio"], ["contacto", "Contacto"]]
-        .map(([id, label]) => `<a href="/${id}/"${current === id ? ' class="on"' : ""}${path === `/${id}/` ? ' aria-current="page"' : ""}>${label}</a>`)
-        .join("")}
-    </nav>
-  </div>
-</header>`;
+/** A frame in a box (its own ratio unless `ar` is given), shown whole on the night ground. */
+function aImg(im, { alt = "", ar = "", sizes = "100vw", eager = false, cls = "" } = {}) {
+  if (!im) return "";
+  return `<span class="image${cls ? " " + cls : ""}" style="aspect-ratio:${ar || aRatio(im)}">${picture(im, { alt, sizes, eager, fade: !eager })}</span>`;
 }
 
-/** Footer: navy ground, the cream logo, an invitation and the email set large, then the details. */
+function aHeader(ctx, path, current) {
+  return `<header class="header" id="topo"><div class="wrap head">
+  <a class="brand" href="/" aria-label="${esc(ctx.site.nome)}, início"><img src="/logo-azul.svg" alt="${esc(ctx.site.nome)}" width="104" height="48"></a>
+  <div class="headnote mono muted">Estúdio independente de color grading<br>Lisboa · Portugal</div>
+  <nav aria-label="Navegação principal">${[["trabalho", "Trabalho"], ["estudio", "Estúdio"], ["contacto", "Contacto ↗"]]
+    .map(([id, l]) => `<a href="/${id}/"${current === id ? ' class="on"' : ""}${path === `/${id}/` ? ' aria-current="page"' : ""}>${l}</a>`)
+    .join("")}</nav>
+</div></header>`;
+}
+
 function aFooter(ctx) {
-  const { site } = ctx;
-  const c = site.contacto || {};
+  const c = ctx.site.contacto || {};
   const morada = addressLines(c.morada);
-  return `<footer class="a-footer">
-  <div class="a-wrap">
-    <div class="a-f-top">
-      <a class="a-f-brand" href="/" aria-label="${esc(site.nome)}, início"><img src="/logo.svg" alt="" width="104" height="48"></a>
-      <div>
-        <h2 class="a-f-h">Tem um projeto?<br>Escreva-nos${aDot}</h2>
-        ${c.email ? `<a class="a-link a-f-mail" href="mailto:${esc(c.email)}">${esc(c.email)} ${A_ARROW}</a>` : ""}
-      </div>
+  return `<footer class="dark footer"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="mono"><span class="dot"></span>${aBrand(ctx)}<br>Color grading / Lisboa</div>
+      <a class="f-logo" href="/" aria-label="${esc(ctx.site.nome)}, início"><img src="/logo.svg" alt="" width="104" height="48" loading="lazy"></a>
     </div>
-    <div class="a-f-cols">
-      <div><p class="a-mono">Contacto</p>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}${c.telefone ? `<a href="${esc(telHref(c.telefone))}">${esc(c.telefone)}</a>` : ""}</div>
-      ${morada.length ? `<div><p class="a-mono">Morada</p><address><a href="${esc(mapHref(c))}" rel="noopener" target="_blank">${morada.map(esc).join("<br>")}</a></address></div>` : ""}
-      <div><p class="a-mono">Redes</p>${c.instagram ? `<a href="${esc(c.instagram)}" rel="me">Instagram</a>` : ""}${c.vimeo ? `<a href="${esc(c.vimeo)}" rel="me">Vimeo</a>` : ""}</div>
-      <div class="a-f-end"><p class="a-mono">© ${new Date().getFullYear()} ${esc(site.nome)}</p><a href="#topo">Voltar ao topo ↑</a></div>
-    </div>
+    <div><h2>O próximo filme<br>começa aqui${A_DOT}</h2><a href="/contacto/" class="textbutton">Falar sobre um projeto ${A_UP}</a></div>
   </div>
-</footer>`;
+  <div class="bottom">
+    <div><div class="mono f-h">Contacto</div>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}${c.telefone ? `<a href="${esc(telHref(c.telefone))}">${esc(c.telefone)}</a>` : ""}</div>
+    <div><div class="mono f-h">Estúdio</div>${morada.length ? `<a href="${esc(mapHref(c))}" rel="noopener" target="_blank">${morada.map(esc).join("<br>")}</a>` : "Lisboa, Portugal"}</div>
+    <div><div class="mono f-h">Redes</div>${c.instagram ? `<a href="${esc(c.instagram)}" rel="me noopener" target="_blank">Instagram ↗</a>` : ""}${c.vimeo ? `<a href="${esc(c.vimeo)}" rel="me noopener" target="_blank">Vimeo ↗</a>` : ""}</div>
+    <div class="mono f-end">© ${new Date().getFullYear()} ${aBrand(ctx)}<br><a href="#topo">Voltar ao topo ↑</a></div>
+  </div>
+</div></footer>`;
 }
 
-/** A frame in a box of its own ratio (or of `box`, letterboxed), never cropped. */
-function aFrame(im, { alt = "", sizes = "100vw", eager = false, box = "" } = {}) {
-  return `<span class="a-img${box ? " a-box" : ""}" style="aspect-ratio:${box || aRatio(im)}">${picture(im, { alt, sizes, eager, fade: !eager })}</span>`;
-}
-
-function aCard(p, img) {
+function aCard(p, img, { sizes = "(max-width: 520px) 100vw, (max-width: 800px) 50vw, 45vw", ar = "", idx = "" } = {}) {
   const im = img(p.capa);
-  return `<a class="a-card" href="/trabalho/${esc(p.slug)}/">${aFrame(im, { alt: "", sizes: "(max-width: 800px) 100vw, 50vw" })}
-      <span class="a-card-foot"><span><b>${keep(p.titulo)}</b><span class="a-mono a-muted">${esc([p.formato, p.ano].filter(Boolean).join(" · "))}</span></span>${A_ARROW}</span>
-    </a>`;
+  return `<a class="card" href="/trabalho/${esc(p.slug)}/"${idx ? ` data-cat="${FORMATOS[p.formato]}"` : ""}>${aImg(im, { alt: "", ar, sizes })}<div class="cardfoot"><div><h3>${keep(p.titulo)}</h3><div class="meta mono">${esc(aCat(p))} · ${p.ano}</div></div>${A_UP}</div></a>`;
 }
 
 function renderHomeArquivo(ctx) {
   const { site, projects, img } = ctx;
-  const f = facts(projects);
   const list = aByDate(projects);
   const heroes = list.slice(0, 3);
   const cards = list.slice(3, 9);
-  const people = (p) => [p.realizacao && `Realização ${esc(p.realizacao)}`, p.fotografia && `Fotografia ${esc(p.fotografia)}`].filter(Boolean).join(" · ");
   const slides = heroes
     .map((p, i) => {
       const im = img(p.capa);
-      return `<figure class="a-slide"${i ? " hidden" : ""} data-slide="${i}">
-        <a href="/trabalho/${esc(p.slug)}/" tabindex="-1" aria-hidden="true">${aFrame(im, { alt: "", sizes: "100vw", eager: i === 0, box: "16 / 9" })}</a>
-        <figcaption class="a-hero-cap">
-          <a class="a-hero-t" href="/trabalho/${esc(p.slug)}/">${keep(p.titulo)} ${A_ARROW}</a>
-          <span class="a-mono a-muted">${esc([p.formato, p.ano].filter(Boolean).join(" · "))}${people(p) ? ` · ${people(p)}` : ""}</span>
-        </figcaption>
-      </figure>`;
+      const sub = [aCat(p), p.subtitulo || p.cliente].filter(Boolean).map(esc).join(" / ");
+      return `<div class="slide${i ? "" : " on"}" data-slide${i ? ' aria-hidden="true"' : ""}>
+        <div class="hero-box">${aImg(im, { alt: `${fullTitle(p)}, fotograma`, ar: "16/8.1", sizes: "100vw", eager: i === 0 })}
+          <div class="hero-info"><a href="/trabalho/${esc(p.slug)}/"${i ? ' tabindex="-1"' : ""}><div class="mono">Em destaque / ${p.ano}</div><div class="hero-title">${keep(p.titulo)} ↗</div></a></div>
+        </div>
+        <div class="captionline mono muted"><span>Fig. ${pad2(i + 1)} — ${sub}</span><span>${esc(im?.ratio || "")} · Cor: ${aBrand(ctx)}</span></div>
+      </div>`;
     })
     .join("");
-  const body = `
-  <div class="a-wrap">
-    <h1 class="a-display"><img src="/logo-azul-justo.svg" alt="${esc(site.nome)}" width="2330" height="913"></h1>
-    <div class="a-intro">
-      <p class="a-serif">${stopped(site.intro || "")}</p>
-      <p>Estúdio de color grading em Lisboa. Desde ${f.desde}, demos cor a vários projetos de ${esc(f.generos)}.</p>
-      <a class="a-link" href="/trabalho/">Ver todo o trabalho ${A_ARROW}</a>
-    </div>
-    <section class="a-hero" aria-label="Trabalhos recentes" aria-roledescription="carrossel">
-      ${slides}
-      <div class="a-hero-nav" hidden>
-        <span class="a-mono a-count" aria-live="polite">01 / ${pad2(heroes.length)}</span>
-        <button type="button" data-step="-1" aria-label="Trabalho anterior">←</button>
-        <button type="button" data-step="1" aria-label="Trabalho seguinte">→</button>
-      </div>
-    </section>
-    <section class="a-section" aria-labelledby="h-cartaz">
-      <div class="a-sec-head"><h2 id="h-cartaz">Em cartaz${aDot}</h2><a class="a-link" href="/trabalho/">Todo o trabalho ${A_ARROW}</a></div>
-      <div class="a-grid">${cards.map((p) => aCard(p, img)).join("")}</div>
-    </section>
-    <section class="a-statement" aria-label="O nosso trabalho">
-      <p>${stopped(site.sobre?.titulo || "")}</p>
-    </section>
-    ${aStudio(ctx, { h: "h2", more: true })}
-  </div>`;
+  const body = `<div class="view-in"><div class="wrap">
+  <div class="mast mono"><span><span class="dot"></span>Arquivo de cor · ${aYears(projects)}</span><span>Lisboa / Portugal</span></div>
+  <h1 class="display">zema studios<span class="red">.</span></h1>
+  <div class="introline">
+    <p class="serif">A cor faz parte<br>da história.</p>
+    <p>Estúdio independente de color grading. Cinema, televisão, publicidade e imagem em movimento.</p>
+    <div class="mono r">Dois coloristas.<br>Um olhar em comum.</div>
+  </div>
+  <section class="hero" aria-roledescription="carrossel" aria-label="Em destaque">
+    <div class="slides">${slides}</div>
+    <div class="hero-buttons" hidden><span class="mono count" aria-live="polite">01 / ${pad2(heroes.length)}</span><button type="button" data-step="-1" aria-label="Projeto anterior">←</button><button type="button" data-step="1" aria-label="Projeto seguinte">→</button></div>
+  </section>
+  <section class="section" aria-labelledby="h-cartaz">
+    <div class="sectionhead rule"><span class="mono muted">01 / Seleção editorial</span><h2 id="h-cartaz">Em cartaz${A_DOT}</h2><a href="/trabalho/" class="textbutton">Todo o trabalho ${A_UP}</a></div>
+    <div class="editorial-grid">${cards.map((p) => aCard(p, img)).join("")}</div>
+  </section>
+  <section class="statement rule" aria-label="O nosso olhar"><div class="mono muted">02 / O nosso olhar</div><p>Não há uma cor certa para todos os filmes. Há uma cor que pertence <em>àquele filme.</em></p></section>
+  <section class="section studio-preview" aria-labelledby="h-estudio">
+    ${site.sobre?.foto ? aImg(img(site.sobre.foto), { alt: site.sobre.foto_alt || "", ar: "4/5", sizes: "(max-width: 520px) 100vw, 50vw", cls: "cover" }) : ""}
+    <div><div class="mono muted">03 / O estúdio</div><h2 id="h-estudio">Do primeiro olhar ao último plano${A_DOT}</h2><p>Trabalhamos em colaboração com realizadores e diretores de fotografia, na nossa sala de grading ou remotamente, da definição do look à entrega final.</p><a href="/estudio/" class="textbutton">Conhecer o estúdio ${A_UP}</a></div>
+  </section>
+</div></div>`;
   return layout(ctx, { title: "", description: site.descricao, path: "/", image: img(heroes[0]?.capa)?.src, body, bodyClass: "a-home" });
 }
 
-/** The studio block: text beside the studio photo (the photo, not a graded frame, may fill its 4:5 box). */
-function aStudio(ctx, { h = "h2", more = false } = {}) {
-  const { site, img } = ctx;
-  const foto = site.sobre?.foto ? img(site.sobre.foto) : null;
-  return `<section class="a-studio" aria-labelledby="h-estudio">
-      ${foto ? `<figure class="a-studio-photo"><span class="a-img a-cover">${picture(foto, { alt: site.sobre.foto_alt || "", sizes: "(max-width: 800px) 100vw, 45vw", fade: true })}</span><figcaption class="a-cap a-mono a-muted"><span>A sala de grading</span><span>Caxias, Lisboa</span></figcaption></figure>` : ""}
-      <div class="a-studio-text">
-        <${h} id="h-estudio" class="${more ? "a-h2" : "a-serif-h"}">${more ? `O estúdio${aDot}` : stopped(site.sobre?.titulo || "")}</${h}>
-        ${paragraphs(site.sobre?.texto)}
-        ${more ? `<a class="a-link" href="/estudio/">Conhecer o estúdio ${A_ARROW}</a>` : `<a class="a-link" href="/contacto/">Pedir orçamento ${A_ARROW}</a>`}
-      </div>
-    </section>`;
-}
-
-const aPageHead = (title, lead = "") =>
-  `<header class="a-page-head"><h1 class="a-page-title">${esc(title)}${aDot}</h1>${lead ? `<p class="a-lead">${lead}</p>` : ""}</header>`;
-
 function renderWorkArquivo(ctx) {
-  const { projects } = ctx;
+  const { projects, img } = ctx;
   const f = facts(projects);
-  const first = projects.find((p) => p.destaque) || projects[0];
-  const g = f.generos.charAt(0).toUpperCase() + f.generos.slice(1);
+  const counts = {};
+  for (const p of projects) counts[FORMATOS[p.formato]] = (counts[FORMATOS[p.formato]] || 0) + 1;
+  const filters = [`<button type="button" data-filter="all" aria-pressed="true">Tudo <sup>${projects.length}</sup></button>`, ...A_CATS.filter(([k]) => counts[k]).map(([k, l]) => `<button type="button" data-filter="${k}" aria-pressed="false">${l} <sup>${counts[k]}</sup></button>`)].join("");
+  const rows = projects
+    .map((p, i) => {
+      const im = img(p.capa);
+      return `<a class="listrow" href="/trabalho/${esc(p.slug)}/" data-cat="${FORMATOS[p.formato]}"${im ? ` data-src="${esc(variant(im, 640))}"` : ""}><span class="mono muted index">${pad2(i + 1)}</span><strong>${keep(p.titulo)}${p.subtitulo ? ` <span class="muted">${esc(p.subtitulo)}</span>` : ""}</strong><span class="meta mono">${esc(aCat(p))}</span><span class="director">${esc(p.realizacao || "")}</span><span class="mono">${p.ano}</span><span aria-hidden="true">↗</span></a>`;
+    })
+    .join("");
+  const body = `<div class="view-in"><div class="wrap">
+  <div class="mast mono muted"><span>01 / Arquivo</span><span>${aYears(projects)}</span></div>
+  <h1 class="page-title">Trabalho${A_DOT}</h1>
+  <p class="pagelead">Uma seleção de imagens, histórias e colaborações. Da longa-metragem ao plano que dura apenas um segundo.</p>
+  <div id="trabalho">
+    <div class="archive-tools"><div class="filters" role="group" aria-label="Filtrar projetos">${filters}</div><div class="mode" role="group" aria-label="Modo de apresentação"><button type="button" data-view="grelha" aria-pressed="true">Grelha</button><button type="button" data-view="lista" aria-pressed="false">Lista</button></div></div>
+    <div class="archive-grid" data-pane="grelha">${projects.map((p) => aCard(p, img, { ar: "16/9", idx: true, sizes: "(max-width: 520px) 100vw, (max-width: 800px) 50vw, 33vw" })).join("")}</div>
+    <div class="archive-list" data-pane="lista" hidden>${rows}</div>
+    <div class="peek" aria-hidden="true"><img alt=""></div>
+  </div>
+  <div class="archive-bottom rule"><span class="mono muted">${f.n} projetos · ${aYears(projects)}</span><p><a class="textbutton" href="/contacto/">Falar sobre um projeto ${A_UP}</a></p></div>
+</div></div>`;
   return layout(ctx, {
     title: "Trabalho",
     description: `Os ${f.n} projetos de color grading da ${ctx.site.nome} ${f.periodo}: ${f.list}.`,
     path: "/trabalho/",
-    image: first ? ctx.img(first.capa)?.src : "",
-    body: `<div class="a-wrap">${aPageHead("Trabalho", `${esc(g)}, de ${f.desde} a ${new Date().getFullYear()}.`)}${work(ctx)}</div>`,
+    image: img((projects.find((p) => p.destaque) || projects[0])?.capa)?.src,
+    body,
     current: "trabalho",
-    bodyClass: "a-work",
-  });
-}
-
-function renderStudioArquivo(ctx) {
-  const { site } = ctx;
-  const tech = (site.tecnico || []).filter((t) => t?.rotulo && t?.valor);
-  const reel = embedUrl(site.showreel);
-  return layout(ctx, {
-    title: "Estúdio",
-    description: site.descricao,
-    path: "/estudio/",
-    body: `<div class="a-wrap">${aPageHead("Estúdio")}
-    ${aStudio(ctx, { h: "h2" })}
-    ${reel ? `<p class="a-reel"><button type="button" class="a-link" data-embed="${esc(reel)}" data-title="Showreel">Ver showreel ${A_ARROW}</button></p>` : ""}
-    ${tech.length ? `<section class="a-section a-specs" aria-labelledby="h-ficha">
-      <div class="a-sec-head"><h2 id="h-ficha">Ficha técnica${aDot}</h2></div>
-      <dl>${tech.map((t) => `<div><dt class="a-mono">${esc(t.rotulo)}</dt><dd>${esc(t.valor)}</dd></div>`).join("")}</dl>
-    </section>` : ""}</div>`,
-    current: "estudio",
-  });
-}
-
-function renderContactArquivo(ctx) {
-  const { site } = ctx;
-  const c = site.contacto || {};
-  const morada = addressLines(c.morada);
-  const form = c.formspree
-    ? `<form class="form a-form" data-email="${esc(c.email || "")}" action="https://formspree.io/f/${esc(c.formspree)}" method="POST">
-        <label class="field"><span class="a-mono">Nome</span><input name="nome" autocomplete="name" placeholder="Nome ou produtora"></label>
-        <label class="field"><span class="a-mono">Email</span><input name="email" type="email" autocomplete="email" required placeholder="email@exemplo.pt"></label>
-        <label class="field"><span class="a-mono">Formato</span><select name="formato">${[...new Set(Object.keys(FORMATOS))].map((k) => `<option>${esc(k)}</option>`).join("")}<option>Outro</option></select></label>
-        <label class="field"><span class="a-mono">Sobre o projeto</span><textarea name="mensagem" rows="4" required placeholder="Duração, câmara, datas previstas, referências"></textarea></label>
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-        <button type="submit">Enviar pedido <span aria-hidden="true">↗</span></button>
-        <p class="form-status" role="status"></p>
-      </form>`
-    : "";
-  return layout(ctx, {
-    title: "Contacto",
-    description: c.texto || site.descricao,
-    path: "/contacto/",
-    body: `<div class="a-wrap">${aPageHead("Contacto")}
-    <div class="a-contact">
-      <div>
-        <h2 class="a-serif-h">${esc(c.texto || "")}</h2>
-        ${c.email ? `<a class="a-email" href="mailto:${esc(c.email)}">${esc(c.email).replace("@", "<wbr>@")} ${A_ARROW}</a>` : ""}
-        <dl class="a-details">
-          ${morada.length ? `<div><dt class="a-mono">Estúdio</dt><dd><a href="${esc(mapHref(c))}" rel="noopener" target="_blank">${morada.map(esc).join("<br>")}</a></dd></div>` : ""}
-          ${c.telefone ? `<div><dt class="a-mono">Telefone</dt><dd><a href="${esc(telHref(c.telefone))}">${esc(c.telefone)}</a></dd></div>` : ""}
-          ${c.instagram ? `<div><dt class="a-mono">Instagram</dt><dd><a href="${esc(c.instagram)}" rel="me">${esc(aIg(c))}</a></dd></div>` : ""}
-        </dl>
-      </div>
-      ${form}
-    </div></div>`,
-    current: "contacto",
   });
 }
 
@@ -901,59 +843,97 @@ function renderProjectArquivo(ctx, p, prev, next) {
   const { img, projects } = ctx;
   const stills = frames(p, img);
   const embed = embedUrl(p.video);
-  const total = stills.length;
   const idx = projects.indexOf(p) + 1;
   const [first, ...rest] = stills;
-  const nextIm = next ? img(next.capa) : null;
-  const cap = (i, im) => `<figcaption class="a-cap a-mono"><span>Fig. ${pad2(i + 1)}${i === 0 ? ` / ${pad2(total)}` : ""}</span><span>${esc(im.ratio || "")}</span></figcaption>`;
+  const n = stills.length;
+  const credits = [["Formato", aCat(p)], ["Realização", p.realizacao], ["Direção de fotografia", p.fotografia], ["Produção", p.producao], ["Agência", p.agencia], ["Cliente", p.cliente], ["Cor", p.cor || ctx.site.nome]].filter(([, v]) => v);
   const gallery = rest
-    .map((im, k) => {
-      const tall = im.height > im.width ? " t" : "";
-      return `<figure class="a-g a-g${(k % 3) + 1}${tall}"><a class="still" href="${esc(im.src)}" data-index="${k + 1}">${aFrame(im, {
-        alt: `${fullTitle(p)}, fotograma ${k + 2}`,
-        sizes: "(max-width: 800px) 100vw, 60vw",
-      })}</a>${cap(k + 1, im)}</figure>`;
-    })
-    .join("\n      ");
-  const credits = FICHA.map(([k, l]) => [l, p[k]]).filter(([, v]) => v);
-  const body = `
-  <article class="project-page a-project">
-    <div class="a-wrap">
-      <p class="a-p-bar a-mono"><a href="/trabalho/">← Trabalho</a><span>${pad2(idx)} / ${pad2(projects.length)} · ${p.ano}</span></p>
-      <header class="a-p-head">
-        <h1 class="a-page-title">${keep(p.titulo)}${aDot}</h1>
-        <p class="a-mono a-p-meta">${[p.subtitulo && esc(p.subtitulo), esc([p.formato, p.ano].filter(Boolean).join(" · ")), "Cor: zema studios"].filter(Boolean).join("<br>")}</p>
-      </header>
-      <figure class="a-p-lead"><a class="still" href="${esc(first.src)}" data-index="0">${picture(first, { alt: `${fullTitle(p)}, fotograma 1`, sizes: "100vw", eager: true })}</a>${cap(0, first)}</figure>
-      ${embed ? `<p class="a-trailer"><button type="button" class="a-link" data-embed="${esc(embed)}" data-title="Trailer de ${esc(fullTitle(p))}">Ver trailer ${A_ARROW}</button></p>` : ""}
-      <dl class="a-credits">${credits.map(([l, v]) => `<div><dt class="a-mono">${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      ${palette(p)}
-      ${p.notas ? `<div class="a-notes">${paragraphs(p.notas)}</div>` : ""}
-      ${rest.length ? `<p class="a-cap a-mono a-g-head"><span>Fotogramas</span><span>${pad2(total)} imagens · clique para ampliar</span></p>
-      <div class="a-gallery" data-gallery>
-      ${gallery}
-      </div>` : ""}
-      ${next ? `<a class="a-next" href="/trabalho/${esc(next.slug)}/">
-        <span><span class="a-mono">Projeto seguinte ${A_ARROW}</span><b>${keep(next.titulo)}</b><span class="a-mono a-muted">${esc([next.formato, next.ano].filter(Boolean).join(" · "))}</span></span>
-        ${aFrame(nextIm, { alt: "", sizes: "(max-width: 800px) 100vw, 60vw" })}
-      </a>` : ""}
-      <p class="a-p-bar a-mono a-p-end">${prev ? `<a href="/trabalho/${esc(prev.slug)}/">← ${esc(prev.titulo)}</a>` : "<span></span>"}<a href="/trabalho/">Todo o trabalho</a></p>
-    </div>
-  </article>
-  <dialog class="lightbox" aria-label="Fotogramas">
-    <p class="lb-n" aria-live="polite"></p>
-    <button type="button" class="lb-close">Fechar</button>
-    <button type="button" class="lb-prev" aria-label="Fotograma anterior">${ARROW_LEFT}</button>
-    <button type="button" class="lb-next" aria-label="Fotograma seguinte">${ARROW_RIGHT}</button>
-  </dialog>`;
+    .map((im, k) => `<figure class="${im.height > im.width ? "tall" : ""}"><a class="still" href="${esc(im.src)}" data-index="${k + 1}" aria-label="Ampliar fotograma ${k + 2}">${aImg(im, { alt: `${fullTitle(p)}, fotograma ${k + 2}`, sizes: "(max-width: 800px) 100vw, 60vw" })}</a><figcaption class="captionline mono"><span>Fig. ${pad2(k + 2)}</span><span>${esc(im.ratio || "")}</span></figcaption></figure>`)
+    .join("");
+  const nextIm = next ? img(next.capa) : null;
+  const body = `<div class="view-in"><article class="project project-page"><div class="wrap">
+  <div class="mast mono"><a href="/trabalho/">← Trabalho</a><span>${pad2(idx)} / ${pad2(projects.length)} · ${p.ano}</span></div>
+  <div class="project-head"><h1 class="page-title">${keep(p.titulo)}${A_DOT}</h1><div class="meta mono">${esc(aCat(p))} / ${p.ano}${[p.subtitulo, p.cliente].filter(Boolean).length ? `<br>${[p.subtitulo, p.cliente].filter(Boolean).map(esc).join(" · ")}` : ""}<br>Color grading — ${aBrand(ctx)}</div></div>
+  <a class="still hero-still" href="${esc(first.src)}" data-index="0" aria-label="Ampliar primeiro fotograma">${picture(first, { alt: `${fullTitle(p)}, fotograma 1`, sizes: "100vw", eager: true })}</a>
+  <div class="captionline mono"><span>Fig. 01 / ${pad2(n)}</span><span>${esc(first.ratio || "")}</span></div>
+  ${embed ? `<p class="trailer"><button type="button" class="textbutton" data-embed="${esc(embed)}" data-title="Trailer de ${esc(fullTitle(p))}">Ver trailer ${A_UP}</button></p>` : ""}
+  <dl class="credits">${credits.map(([l, v]) => `<div><dt>${l}</dt><dd>${l === "Cor" && v === ctx.site.nome ? aBrand(ctx) : esc(v)}</dd></div>`).join("")}</dl>
+  ${p.paleta?.length ? `<div class="grade"><div class="mono">Paleta da grade</div>${palette(p)}</div>` : ""}
+  ${p.notas ? `<div class="notes">${paragraphs(p.notas)}</div>` : ""}
+  ${rest.length ? `<div class="captionline mono g-head"><span>Fotogramas selecionados</span><span>${pad2(n)} imagens · clicar para ampliar</span></div><div class="gallery">${gallery}</div>` : ""}
+  ${next ? `<a class="next" href="/trabalho/${esc(next.slug)}/"><div><div class="mono">Próximo projeto ↗</div><h2>${keep(next.titulo)}</h2><span class="meta mono">${esc(aCat(next))} · ${next.ano}</span></div>${aImg(nextIm, { alt: "", ar: "16/9", sizes: "(max-width: 800px) 100vw, 60vw" })}</a>` : ""}
+  <div class="mast mono p-end">${prev ? `<a href="/trabalho/${esc(prev.slug)}/">← ${esc(prev.titulo)}</a>` : "<span></span>"}<a href="/trabalho/">Todo o trabalho</a></div>
+</div></article></div>
+<dialog class="lightbox" aria-label="Galeria de fotogramas">
+  <button type="button" class="lb-close">Fechar ×</button>
+  <div class="controls"><button type="button" class="lb-prev" aria-label="Anterior">←</button><span class="mono lb-n" aria-live="polite"></span><button type="button" class="lb-next" aria-label="Seguinte">→</button></div>
+</dialog>`;
   const description = [p.formato + (p.ano ? `, ${p.ano}` : ""), p.realizacao && `realização de ${p.realizacao}`, p.fotografia && `fotografia de ${p.fotografia}`].filter(Boolean).join(", ");
-  return layout(ctx, {
-    title: fullTitle(p),
-    description: `${description}. Color grading da ${ctx.site.nome}, em Lisboa.`,
-    path: `/trabalho/${p.slug}/`,
-    image: img(p.capa)?.src,
-    body,
-    bodyClass: "a-dark",
-    current: "trabalho",
-  });
+  return layout(ctx, { title: fullTitle(p), description: `${description}. Color grading da ${ctx.site.nome}, em Lisboa.`, path: `/trabalho/${p.slug}/`, image: img(p.capa)?.src, body, bodyClass: "a-project", current: "trabalho" });
+}
+
+function renderStudioArquivo(ctx) {
+  const { site, img, projects } = ctx;
+  const tech = (site.tecnico || []).filter((t) => t?.rotulo && t?.valor);
+  const reel = embedUrl(site.showreel);
+  const body = `<div class="view-in"><div class="wrap">
+  <div class="mast mono muted"><span>02 / Estúdio</span><span>Desde ${facts(projects).desde} · Lisboa</span></div>
+  <h1 class="page-title">O estúdio${A_DOT}</h1>
+  <div class="studio-main">
+    <div><h2>Dois coloristas.<br>Um olhar em comum.</h2>
+      <p>Somos um estúdio independente de color grading em Lisboa. Trabalhamos com cor há mais de uma década, em colaboração com realizadores, diretores de fotografia e produtoras.</p>
+      <p>O nosso trabalho começa com a intenção do filme: olhar para a luz, o contraste, a textura e a relação entre os planos. Da primeira conversa ao último master, a imagem está no centro do processo.</p>
+      <p>As sessões podem ser acompanhadas presencialmente ou à distância.</p>
+      <a class="textbutton" href="/contacto/">Falar connosco ${A_UP}</a>
+      ${reel ? `<p class="trailer"><button type="button" class="textbutton" data-embed="${esc(reel)}" data-title="Showreel">Ver showreel ${A_UP}</button></p>` : ""}
+    </div>
+    ${site.sobre?.foto ? `<figure>${aImg(img(site.sobre.foto), { alt: site.sobre.foto_alt || "", ar: "4/5", sizes: "(max-width: 520px) 100vw, 50vw", cls: "cover" })}<figcaption class="captionline mono muted"><span>Fig. 01 — ${aBrand(ctx)}</span><span>Caxias, Lisboa</span></figcaption></figure>` : ""}
+  </div>
+  <section class="section" aria-labelledby="h-processo">
+    <div class="sectionhead rule"><span class="mono muted">01 / Processo</span><h2 id="h-processo">Da intenção<br>à imagem${A_DOT}</h2></div>
+    <div class="services">
+      <div class="service"><span class="mono red-t">I — Preparação</span><h3>Look development</h3><p>Referências, testes e conversas com a equipa criativa. A construção de uma linguagem visual antes da sessão de cor.</p></div>
+      <div class="service"><span class="mono red-t">II — Cor</span><h3>Color grading</h3><p>Equilíbrio, contraste, continuidade e decisões criativas, plano a plano, com acompanhamento da equipa.</p></div>
+      <div class="service"><span class="mono red-t">III — Entrega</span><h3>Finishing</h3><p>Preparação da imagem para o destino final, respeitando o formato e as especificações de entrega.</p></div>
+    </div>
+  </section>
+  ${tech.length ? `<section class="section specs" aria-label="Sala e pipeline"><div class="mono muted rule">02 / Sala e pipeline</div><dl>${tech.map((t) => `<div><dt class="mono">${esc(t.rotulo)}</dt><dd>${esc(t.valor)}</dd></div>`).join("")}</dl></section>` : ""}
+</div></div>`;
+  return layout(ctx, { title: "Estúdio", description: site.descricao, path: "/estudio/", body, current: "estudio" });
+}
+
+function renderContactArquivo(ctx) {
+  const { site } = ctx;
+  const c = site.contacto || {};
+  const morada = addressLines(c.morada);
+  const ig = c.instagram ? c.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "") : "";
+  const form = c.formspree
+    ? `<form class="form" data-email="${esc(c.email || "")}" action="https://formspree.io/f/${esc(c.formspree)}" method="POST">
+      <div class="mono muted">Pedido de orçamento / disponibilidade</div>
+      <label class="field"><span class="mono">01 / Nome</span><input name="nome" required autocomplete="name" placeholder="Nome ou produtora"></label>
+      <label class="field"><span class="mono">02 / Email</span><input type="email" name="email" required autocomplete="email" placeholder="email@exemplo.pt"></label>
+      <label class="field"><span class="mono">03 / Formato</span><select name="formato">${["Série", "Cinema", "Documentário", "Entretenimento", "Publicidade", "Videoclip", "Outro"].map((o) => `<option>${o}</option>`).join("")}</select></label>
+      <label class="field"><span class="mono">04 / Sobre o projeto</span><textarea name="mensagem" required rows="4" placeholder="Duração, câmara, datas previstas, referências…"></textarea></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <button class="submit" type="submit">Enviar pedido <span aria-hidden="true">↗</span></button>
+      <p class="form-status mono" role="status"></p>
+    </form>`
+    : "";
+  const body = `<div class="view-in"><div class="wrap">
+  <div class="mast mono muted"><span>03 / Contacto</span><span>Lisboa · Portugal</span></div>
+  <h1 class="page-title">Vamos falar${A_DOT}</h1>
+  <div class="contact-grid">
+    <div>
+      <h2>Contem-nos o que estão a preparar.</h2>
+      ${c.email ? `<a class="email" href="mailto:${esc(c.email)}">${esc(c.email)} ↗</a>` : ""}
+      <div class="rule studio-info"><span class="mono muted">Estúdio</span>
+        ${morada.length ? `<p><a href="${esc(mapHref(c))}" rel="noopener" target="_blank">${morada.map(esc).join("<br>")}<br>Portugal</a></p>` : ""}
+        ${c.telefone ? `<p><a href="${esc(telHref(c.telefone))}">${esc(c.telefone)}</a></p>` : ""}
+        ${c.instagram ? `<p><a href="${esc(c.instagram)}" rel="me noopener" target="_blank">${esc(ig)} ↗</a></p>` : ""}
+      </div>
+    </div>
+    ${form}
+  </div>
+</div></div>`;
+  return layout(ctx, { title: "Contacto", description: c.texto || site.descricao, path: "/contacto/", body, current: "contacto" });
 }
