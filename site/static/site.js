@@ -264,7 +264,7 @@
   var hero = document.querySelector(".hero[aria-roledescription]");
   if (hero) {
     var slides = hero.querySelectorAll("[data-slide]");
-    var hb = hero.querySelector(".hero-buttons");
+    var hb = hero.querySelector(".hero-nav");
     var count = hero.querySelector(".count");
     var cur = 0;
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -278,6 +278,7 @@
       next.classList.add("on"); next.removeAttribute("aria-hidden");
       next.querySelectorAll("a").forEach(function (a) { a.removeAttribute("tabindex"); });
       count.textContent = pad(cur + 1) + " / " + pad(slides.length);
+      hero.style.setProperty("--k", cur);
     };
     if (slides.length > 1) {
       hb.hidden = false;
@@ -308,11 +309,4 @@
       row.addEventListener("mousemove", function (e) { ltx = e.clientX + 28; lty = e.clientY - 90; if (!lraf) lraf = requestAnimationFrame(lfollow); });
     });
   }
-  // ---------------------------------------------------------- archive version: the studio's local time in the footer
-  document.querySelectorAll(".clock[data-tz]").forEach(function (el) {
-    var tick = function () {
-      try { el.textContent = "Lisboa " + new Intl.DateTimeFormat("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone: el.dataset.tz }).format(new Date()); } catch (e) {}
-    };
-    tick(); setInterval(tick, 30000);
-  });
 })();
