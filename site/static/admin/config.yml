@@ -198,6 +198,16 @@ singletons:
         widget: string
         required: false
         hint: Link do YouTube ou do Vimeo. Fica vazio se não houver.
+      - name: selecao
+        label: Seleção editorial
+        widget: relation
+        collection: projetos
+        value_field: "{{slug}}"
+        search_fields: [titulo]
+        display_fields: [titulo]
+        multiple: true
+        required: false
+        hint: Versão arquivo. Os três primeiros abrem o carrossel do início; os seis seguintes ficam em "Em cartaz". Vazio = os mais recentes.
       - name: sobre
         label: Sobre
         widget: object
