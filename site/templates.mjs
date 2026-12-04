@@ -951,3 +951,6 @@ function renderContactArquivo(ctx) {
 </div></div>`;
   return layout(ctx, { title: "Contacto", description: c.texto || site.descricao, path: "/contacto/", body, current: "contacto" });
 }
+
+// Shared with the cinema version (templates-cinema.mjs).
+export { picture, variant, keep, fullTitle, frames, addressLines, mapHref, telHref, pad2, paragraphs, swatches, paletteLabel, packStills, ARROW_LEFT, ARROW_RIGHT, PLAY };

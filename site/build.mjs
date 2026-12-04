@@ -16,7 +16,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import { renderHome, renderWork, renderStudio, renderContact, renderProject, renderNotFound, FORMATOS } from "./templates.mjs";
+import * as base from "./templates.mjs";
+import * as cinema from "./templates-cinema.mjs";
+
+const { FORMATOS } = base;
+// VERSAO=cinema builds the editorial cinema version (templates-cinema.mjs, cinema.css, cinema.js).
+const { renderHome, renderWork, renderStudio, renderContact, renderProject, renderNotFound } = process.env.VERSAO === "cinema" ? cinema : base;
 import { ratioLabel, palette } from "./palette.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -161,11 +166,14 @@ async function build() {
     const counts = new Map();
     for (const f of frames) if (f.ratio) counts.set(f.ratio, (counts.get(f.ratio) || 0) + 1);
     p.proporcao = [...counts].sort((a, b) => b[1] - a[1]).map(([r]) => r).join(" · ");
+    // The CMS can correct the measured ratio (e.g. a 2.39:1 film delivered in a 16:9 container).
+    if (String(p.aspecto || "").trim()) p.aspecto = String(p.aspecto).trim();
+    else delete p.aspecto;
   });
   // Each version of the stylesheet and script gets its own URL (?v=<content hash>), so a page never meets an older
   // cached copy after a deploy, and both can be cached for a year.
   const v = async (f) => createHash("sha1").update(await readFile(path.join(ROOT, "static", f))).digest("hex").slice(0, 10);
-  const assets = { css: `/site.css?v=${await v("site.css")}`, arquivo: `/arquivo.css?v=${await v("arquivo.css")}`, js: `/site.js?v=${await v("site.js")}` };
+  const assets = { css: `/site.css?v=${await v("site.css")}`, arquivo: `/arquivo.css?v=${await v("arquivo.css")}`, js: `/site.js?v=${await v("site.js")}`, cinema: `/cinema.css?v=${await v("cinema.css")}`, cinemaJs: `/cinema.js?v=${await v("cinema.js")}` };
   // The site is built in the logo's colours (cream ground, blue text, orange accents) since 2026-11-24; TEMA=preto builds the old black site, TEMA=azul the navy trial.
   const ctx = { site, projects, img, redirects, assets, tema: process.env.TEMA === "preto" ? "" : process.env.TEMA || "claro", versao: process.env.VERSAO || "" };
   await write("index.html", renderHome(ctx));

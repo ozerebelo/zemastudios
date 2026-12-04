@@ -123,10 +123,25 @@ collections:
         widget: string
         required: false
       - name: cor
-        label: Cor
+        label: Colorista
         widget: string
         required: false
-        hint: Quem de vocês fez a cor deste projeto. Fica vazio se não quiserem mostrar.
+        hint: Quem de vocês fez a cor deste projeto. Vazio, a ficha mostra "zema studios".
+      - name: camara
+        label: Câmara
+        widget: string
+        required: false
+        hint: Opcional. Ex. ARRI Alexa 35, Sony Venice 2. Vazio, não aparece.
+      - name: entrega
+        label: Entrega
+        widget: string
+        required: false
+        hint: Opcional. Ex. HDR Dolby Vision, DCP, SDR Rec.709. Vazio, não aparece.
+      - name: aspecto
+        label: Rácio de imagem
+        widget: string
+        required: false
+        hint: Opcional. O rácio é medido das imagens; preencha só para o corrigir (ex. 2.39:1).
       - name: capa
         label: Imagem de capa
         widget: image
